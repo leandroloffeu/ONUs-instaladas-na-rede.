@@ -1,0 +1,29 @@
+# Exemplo de configuração para conexão com OLT
+# Copie este arquivo para .env e ajuste os valores conforme sua OLT
+
+# Configurações da OLT
+OLT_HOST=10.135.16.114
+OLT_PORT=161
+OLT_PROTOCOLO=snmp
+
+# Credenciais SNMP
+OLT_SNMP_COMMUNITY=public
+OLT_SNMP_VERSION=2
+
+# Credenciais Telnet/SSH
+OLT_USERNAME=admin
+OLT_PASSWORD=admin
+
+# Configurações de conexão
+OLT_TIMEOUT=10
+OLT_RETRIES=3
+
+# Tipo de OLT (huawei, zte, fiberhome, generic)
+OLT_TIPO=generic
+
+# Intervalo de atualização em segundos
+OLT_INTERVALO=30
+
+# Modo de operação (true para simulação, false para OLT real)
+MODO_SIMULACAO=false
+

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoramento de ONUs - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-card.normal .value {
+            color: #10b981;
+        }
+
+        .stat-card.problema .value {
+            color: #ef4444;
+        }
+
+        .stat-card.alto .value {
+            color: #f59e0b;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .filter-badge {
+            padding: 8px 16px;
+            background: #f3f4f6;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .filter-badge.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .onus-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .onus-container h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .onus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .onu-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        .onu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .onu-card.problema {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .onu-card.problema-alto {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .onu-card.normal {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .onu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .onu-nome {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .onu-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-normal {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-critico-alto {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-critico-baixo {
+            background: #ef4444;
+            color: white;
+        }
+
+        .onu-info {
+            margin-top: 15px;
+        }
+
+        .onu-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .onu-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .onu-info-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .onu-info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .sinal-dbm {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .sinal-critico {
+            color: #ef4444;
+        }
+
+        .sinal-alto {
+            color: #f59e0b;
+        }
+
+        .sinal-normal {
+            color: #10b981;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .auto-refresh {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .onus-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔌 Monitoramento de ONUs</h1>
+            <p>Sistema de identificação de sinais ópticos fora do range aceitável (-25.0 dBm a -10.0 dBm)</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total de ONUs</h3>
+                <div class="value" id="stat-total">-</div>
+            </div>
+            <div class="stat-card normal">
+                <h3>ONUs Normais</h3>
+                <div class="value" id="stat-normais">-</div>
+            </div>
+            <div class="stat-card problema">
+                <h3>ONUs com Problemas</h3>
+                <div class="value" id="stat-problemas">-</div>
+            </div>
+            <div class="stat-card alto">
+                <h3>Sinal Alto (>-10 dBm)</h3>
+                <div class="value" id="stat-alto">-</div>
+            </div>
+            <div class="stat-card problema">
+                <h3>Sinal Baixo (<-25 dBm)</h3>
+                <div class="value" id="stat-baixo">-</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="atualizarDados()">🔄 Atualizar Dados</button>
+            <button class="btn btn-primary" onclick="atualizarSinais()">📡 Simular Atualização de Sinais</button>
+            <button class="btn btn-danger" onclick="toggleAutoRefresh()">
+                <span id="auto-refresh-text">⏸ Auto-refresh: OFF</span>
+            </button>
+            <div class="filter-badge active" id="filter-todos" onclick="filtrar('todos')">Todas</div>
+            <div class="filter-badge" id="filter-problemas" onclick="filtrar('problemas')">Apenas Problemas</div>
+        </div>
+
+        <div class="onus-container">
+            <h2 id="titulo-lista">ONUs Monitoradas</h2>
+            <div id="onus-list" class="loading">Carregando ONUs...</div>
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshInterval = null;
+        let filtroAtual = 'todos';
+
+        async function carregarEstatisticas() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                document.getElementById('stat-total').textContent = stats.total_onus;
+                document.getElementById('stat-normais').textContent = stats.normais;
+                document.getElementById('stat-problemas').textContent = stats.com_problemas;
+                document.getElementById('stat-alto').textContent = stats.criticas_alto;
+                document.getElementById('stat-baixo').textContent = stats.criticas_baixo;
+            } catch (error) {
+                console.error('Erro ao carregar estatísticas:', error);
+            }
+        }
+
+        async function carregarONUs() {
+            const container = document.getElementById('onus-list');
+            container.innerHTML = '<div class="loading">Carregando ONUs...</div>';
+
+            try {
+                let url = filtroAtual === 'problemas' 
+                    ? '/api/onus/problemas' 
+                    : '/api/onus';
+                
+                const response = await fetch(url);
+                const onus = await response.json();
+
+                if (onus.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <h3>Nenhuma ONU encontrada</h3>
+                            <p>${filtroAtual === 'problemas' ? 'Nenhuma ONU com problemas no momento!' : 'Não há ONUs cadastradas.'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '<div class="onus-grid"></div>';
+                const grid = container.querySelector('.onus-grid');
+
+                onus.forEach(onu => {
+                    const card = criarCardONU(onu);
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar ONUs:', error);
+                container.innerHTML = '<div class="empty-state"><p>Erro ao carregar dados. Tente novamente.</p></div>';
+            }
+        }
+
+        function criarCardONU(onu) {
+            const card = document.createElement('div');
+            
+            let classeCard = 'normal';
+            let classeSinal = 'sinal-normal';
+            let statusTexto = 'Normal';
+            let statusClasse = 'status-normal';
+
+            if (onu.sinal_dbm > -10.0) {
+                classeCard = 'problema-alto';
+                classeSinal = 'sinal-alto';
+                statusTexto = 'Crítico Alto';
+                statusClasse = 'status-critico-alto';
+            } else if (onu.sinal_dbm < -25.0) {
+                classeCard = 'problema';
+                classeSinal = 'sinal-critico';
+                statusTexto = 'Crítico Baixo';
+                statusClasse = 'status-critico-baixo';
+            }
+
+            if (onu.sinal_dbm > -10.0 || onu.sinal_dbm < -25.0) {
+                classeCard += ' problema';
+            }
+
+            card.className = `onu-card ${classeCard}`;
+            
+            const dataAtualizacao = new Date(onu.ultima_atualizacao).toLocaleString('pt-BR');
+
+            card.innerHTML = `
+                <div class="onu-header">
+                    <div class="onu-nome">${onu.nome}</div>
+                    <div class="onu-status ${statusClasse}">${statusTexto}</div>
+                </div>
+                <div class="onu-info">
+                    <div class="onu-info-item">
+                        <span class="onu-info-label">Sinal Óptico:</span>
+                        <span class="onu-info-value ${classeSinal} sinal-dbm">${onu.sinal_dbm} dBm</span>
+                    </div>
+                    <div class="onu-info-item">
+                        <span class="onu-info-label">Serial:</span>
+                        <span class="onu-info-value">${onu.serial}</span>
+                    </div>
+                    <div class="onu-info-item">
+                        <span class="onu-info-label">Última Atualização:</span>
+                        <span class="onu-info-value">${dataAtualizacao}</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function atualizarDados() {
+            await Promise.all([carregarEstatisticas(), carregarONUs()]);
+        }
+
+        async function atualizarSinais() {
+            try {
+                const response = await fetch('/api/onus/atualizar', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.sucesso) {
+                    await atualizarDados();
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar sinais:', error);
+                alert('Erro ao atualizar sinais das ONUs');
+            }
+        }
+
+        function filtrar(tipo) {
+            filtroAtual = tipo;
+            
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            
+            document.getElementById(`filter-${tipo}`).classList.add('active');
+            
+            const titulo = document.getElementById('titulo-lista');
+            titulo.textContent = tipo === 'problemas' 
+                ? 'ONUs com Problemas (Sinal Fora do Range)' 
+                : 'ONUs Monitoradas';
+            
+            carregarONUs();
+        }
+
+        function toggleAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                document.getElementById('auto-refresh-text').textContent = '⏸ Auto-refresh: OFF';
+                document.getElementById('auto-refresh-text').classList.remove('auto-refresh');
+            } else {
+                autoRefreshInterval = setInterval(atualizarDados, 5000); // Atualiza a cada 5 segundos
+                document.getElementById('auto-refresh-text').textContent = '▶ Auto-refresh: ON';
+                document.getElementById('auto-refresh-text').classList.add('auto-refresh');
+            }
+        }
+
+        // Carregar dados iniciais
+        atualizarDados();
+    </script>
+</body>
+</html>
+
+
